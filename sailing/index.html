@@ -5,20 +5,124 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Ocean Legend">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Unity Web Player | SailingGame</title>
-    <style>
-      html, body { margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #071422; touch-action: manipulation; }
-      #unity-container.unity-mobile, .unity-mobile #unity-fullscreen-container { width: 100%; height: 100dvh; }
-      #open-fullscreen {
-        position: fixed; right: 16px; bottom: 16px; z-index: 20;
-        border: 0; border-radius: 999px; padding: 12px 18px;
-        font: 600 16px/1 sans-serif; color: #142033; background: #f0d56a;
-      }
-    </style>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#103b66">
+    <title>Ocean Legend</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="TemplateData/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="TemplateData/icon-192.png">
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      :root {
+        --sat: env(safe-area-inset-top, 0px);
+        --sar: env(safe-area-inset-right, 0px);
+        --sab: env(safe-area-inset-bottom, 0px);
+        --sal: env(safe-area-inset-left, 0px);
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #071422;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #unity-container.unity-mobile,
+      .unity-mobile #unity-fullscreen-container,
+      .unity-mobile #unity-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      .unity-mobile #unity-footer { display: none; }
+      #open-fullscreen {
+        position: fixed;
+        right: calc(14px + var(--sar));
+        bottom: calc(14px + var(--sab));
+        z-index: 20;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font: 700 14px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #142033;
+        background: #f6d55c;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      }
+      #pwa-install-banner {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        top: calc(10px + var(--sat));
+        z-index: 40;
+        width: min(92vw, 440px);
+        background: rgba(246, 236, 210, 0.97);
+        color: #162c47;
+        border: 2px solid #bfa065;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(4, 16, 32, 0.45);
+        padding: 12px 14px;
+        font: 500 13px/1.38 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #pwa-install-banner.bottom {
+        top: auto;
+        bottom: calc(12px + var(--sab));
+      }
+      #pwa-install-banner[hidden] { display: none; }
+      #pwa-install-banner img {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        flex: 0 0 auto;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      }
+      #pwa-install-copy { flex: 1 1 auto; }
+      #pwa-install-title {
+        font-weight: 800;
+        font-size: 14px;
+        color: #102a46;
+        margin-bottom: 2px;
+      }
+      #pwa-install-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 0 0 auto;
+      }
+      .pwa-btn {
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        cursor: pointer;
+      }
+      .pwa-btn-primary { background: #173a61; color: #fff; }
+      .pwa-btn-close { background: rgba(22, 44, 71, 0.12); color: #162c47; }
+      #chrome-share-arrow {
+        position: fixed;
+        top: calc(4px + var(--sat));
+        right: calc(18px + var(--sar));
+        z-index: 41;
+        color: #f6d55c;
+        font: 800 13px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+        pointer-events: none;
+      }
+      #chrome-share-arrow[hidden] { display: none; }
+    </style>
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
@@ -35,157 +139,232 @@
       </div>
       <div id="unity-warning"> </div>
       <button id="open-fullscreen" type="button" hidden>Full screen</button>
+      <div id="chrome-share-arrow" hidden>Share &#x2197;</div>
+      <div id="pwa-install-banner" hidden role="dialog" aria-label="Install Ocean Legend">
+        <img src="TemplateData/icon-192.png" alt="Ocean Legend">
+        <div id="pwa-install-copy">
+          <div id="pwa-install-title">Add Ocean Legend to Home Screen</div>
+          <div id="pwa-install-desc">Install for full-screen sailing without browser bars.</div>
+        </div>
+        <div id="pwa-install-actions">
+          <button id="pwa-install-cta" class="pwa-btn pwa-btn-primary" type="button" hidden>Install</button>
+          <button id="pwa-install-dismiss" class="pwa-btn pwa-btn-close" type="button">Got it</button>
+        </div>
+      </div>
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
         <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">SailingGame</div>
+        <div id="unity-build-title">Ocean Legend</div>
       </div>
     </div>
     <script>
-      let canvas = document.querySelector("#unity-canvas");
-      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
-
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
-
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/WebGL.data",
-        frameworkUrl: buildUrl + "/WebGL.framework.js",
-        codeUrl: buildUrl + "/WebGL.wasm",
-        streamingAssetsUrl: "StreamingAssets",
-
-        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
-        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
-        // explicitly point to the element tree root that is displayed in fullscreen mode.
-        fullscreenElementID: "unity-fullscreen-container",
-
-        companyName: "DefaultCompany",
-        productName: "SailingGame",
-        productVersion: "0.1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
-
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      var openFullscreen = document.querySelector("#open-fullscreen");
-      var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-      function fitScreen() {
-        var view = window.visualViewport;
-        var width = view ? view.width : window.innerWidth;
-        var height = view ? view.height : window.innerHeight;
+      (function () {
+        var canvas = document.querySelector("#unity-canvas");
         var container = document.querySelector("#unity-container");
-        container.style.width = width + "px";
-        container.style.height = height + "px";
-        fullscreenContainer.style.width = width + "px";
-        fullscreenContainer.style.height = height + "px";
-      }
+        var fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+        var openFullscreen = document.querySelector("#open-fullscreen");
+        var installBanner = document.querySelector("#pwa-install-banner");
+        var installDesc = document.querySelector("#pwa-install-desc");
+        var installCta = document.querySelector("#pwa-install-cta");
+        var installDismiss = document.querySelector("#pwa-install-dismiss");
+        var chromeArrow = document.querySelector("#chrome-share-arrow");
 
-      function enterFullscreen() {
-        if (document.fullscreenElement || document.webkitFullscreenElement) return;
-        var request = fullscreenContainer.requestFullscreen || fullscreenContainer.webkitRequestFullscreen;
-        if (!request) return;
-        var pending = request.call(fullscreenContainer);
-        if (pending && pending.catch) pending.catch(function () {});
-      }
+        var ua = navigator.userAgent || "";
+        var isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || isIPadOS;
+        var isIOSChrome = isIOS && /CriOS/i.test(ua);
+        var isIOSSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+        var isMobile = isIOS || /Android|Mobile|Silk/i.test(ua) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        var isStandalone = (window.navigator.standalone === true) ||
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 
-      function syncFullscreenButton() {
-        var active = document.fullscreenElement || document.webkitFullscreenElement;
-        var supported = fullscreenContainer.requestFullscreen || fullscreenContainer.webkitRequestFullscreen;
-        openFullscreen.hidden = !supported || !!active;
-      }
+        window.OceanLegendEnv = {
+          isMobile: isMobile,
+          isIOS: isIOS,
+          isIOSChrome: isIOSChrome,
+          isStandalone: isStandalone
+        };
 
-      if (mobile) {
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-        fitScreen();
-        window.addEventListener("resize", fitScreen);
-        if (window.visualViewport) {
-          window.visualViewport.addEventListener("resize", fitScreen);
-          window.visualViewport.addEventListener("scroll", fitScreen);
-        }
-        document.addEventListener("pointerdown", enterFullscreen);
-      } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
-      }
-
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        const loadingContainer = document.querySelector("#unity-loading-container");
-        const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
-        createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
-          } else {
-            loadingContainer.style.display = "none";
+        function unityShowBanner(msg, type) {
+          var warningBanner = document.querySelector("#unity-warning");
+          function updateBannerVisibility() {
+            warningBanner.style.display = warningBanner.children.length ? "block" : "none";
           }
-        }).then((unityInstance) => {
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-                openFullscreen.onclick = enterFullscreen;
-                document.addEventListener("fullscreenchange", syncFullscreenButton);
-                document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
-                syncFullscreenButton();
+          var div = document.createElement("div");
+          div.innerHTML = msg;
+          warningBanner.appendChild(div);
+          if (type === "error") {
+            div.style = "background: #c93b2b; color: #fff; padding: 10px;";
+          } else {
+            if (type === "warning") div.style = "background: #f6d55c; color: #142033; padding: 10px;";
+            setTimeout(function () {
+              if (div.parentNode) warningBanner.removeChild(div);
+              updateBannerVisibility();
+            }, 5000);
+          }
+          updateBannerVisibility();
+        }
 
-              }).catch((message) => {
-                alert(message);
-              });
-            };
+        function fitScreen() {
+          var view = window.visualViewport;
+          var width = Math.round(view ? view.width : window.innerWidth);
+          var height = Math.round(view ? view.height : window.innerHeight);
+          container.style.width = width + "px";
+          container.style.height = height + "px";
+          fullscreenContainer.style.width = width + "px";
+          fullscreenContainer.style.height = height + "px";
+          canvas.style.width = width + "px";
+          canvas.style.height = height + "px";
+          window.scrollTo(0, 0);
+        }
 
-      document.body.appendChild(script);
+        function enterFullscreen() {
+          if (document.fullscreenElement || document.webkitFullscreenElement) return;
+          var request = fullscreenContainer.requestFullscreen || fullscreenContainer.webkitRequestFullscreen;
+          if (!request) return;
+          try {
+            var pending = request.call(fullscreenContainer);
+            if (pending && pending.catch) pending.catch(function () {});
+          } catch (_) {}
+        }
 
+        function syncFullscreenButton() {
+          var active = document.fullscreenElement || document.webkitFullscreenElement;
+          var supported = !!(fullscreenContainer.requestFullscreen || fullscreenContainer.webkitRequestFullscreen);
+          openFullscreen.hidden = !isMobile || isStandalone || !supported || !!active;
+        }
+
+        // Prevent iOS pinch-zoom & double-tap zoom gestures outside UI buttons
+        document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+        document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
+
+        // iOS Chrome & Safari Home Screen install guidance + Android beforeinstallprompt
+        var deferredInstallPrompt = null;
+        var snoozeKey = "ocean_legend_pwa_snooze_until";
+        function isSnoozed() {
+          try { return Number(localStorage.getItem(snoozeKey) || "0") > Date.now(); }
+          catch (_) { return false; }
+        }
+        function dismissInstallBanner() {
+          installBanner.hidden = true;
+          chromeArrow.hidden = true;
+          try { localStorage.setItem(snoozeKey, String(Date.now() + 24 * 60 * 60 * 1000)); } catch (_) {}
+        }
+        installDismiss.addEventListener("click", dismissInstallBanner);
+
+        if (isMobile && !isStandalone && !isSnoozed()) {
+          if (isIOSChrome) {
+            installDesc.innerHTML =
+              "In <b>Chrome on iPhone/iPad</b>, tap the <b>Share</b> icon (top-right address bar), then choose <b>Add to Home Screen</b> for full-screen play.";
+            installBanner.hidden = false;
+            chromeArrow.hidden = false;
+          } else if (isIOSSafari) {
+            installBanner.classList.add("bottom");
+            installDesc.innerHTML =
+              "Tap <b>Share</b> at the bottom of Safari, then choose <b>Add to Home Screen</b> for full-screen play.";
+            installBanner.hidden = false;
+          } else if (isIOS) {
+            installDesc.innerHTML =
+              "Open the browser <b>Share</b> menu and choose <b>Add to Home Screen</b> for full-screen play.";
+            installBanner.hidden = false;
+          }
+        }
+
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (!isStandalone && !isSnoozed()) {
+            installBanner.classList.add("bottom");
+            installDesc.textContent = "Install Ocean Legend on your Home Screen for full-screen sailing.";
+            installCta.hidden = false;
+            installBanner.hidden = false;
+          }
+        });
+
+        installCta.addEventListener("click", function () {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.finally(function () {
+            deferredInstallPrompt = null;
+            installBanner.hidden = true;
+          });
+        });
+
+        window.addEventListener("appinstalled", function () {
+          installBanner.hidden = true;
+          chromeArrow.hidden = true;
+        });
+
+        if (isMobile) {
+          container.className = "unity-mobile";
+          canvas.className = "unity-mobile";
+          fitScreen();
+          window.addEventListener("resize", fitScreen);
+          window.addEventListener("orientationchange", function () {
+            setTimeout(fitScreen, 120);
+            setTimeout(fitScreen, 350);
+          });
+          if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", fitScreen);
+            window.visualViewport.addEventListener("scroll", fitScreen);
+          }
+          if (!isIOS) {
+            document.addEventListener("pointerdown", enterFullscreen, { once: true });
+          }
+        } else {
+          fullscreenContainer.style.width = "100%";
+          fullscreenContainer.style.height = "100%";
+          container.className = "unity-mobile";
+          canvas.className = "unity-mobile";
+          fitScreen();
+          window.addEventListener("resize", fitScreen);
+        }
+
+        var buildUrl = "Build";
+        var loaderUrl = buildUrl + "/WebGL.loader.js";
+        var config = {
+          arguments: [],
+          dataUrl: buildUrl + "/WebGL.data",
+          frameworkUrl: buildUrl + "/WebGL.framework.js",
+          codeUrl: buildUrl + "/WebGL.wasm",
+          streamingAssetsUrl: "StreamingAssets",
+          fullscreenElementID: "unity-fullscreen-container",
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, isMobile ? 2 : 2),
+          companyName: "OceanLegend",
+          productName: "Ocean Legend",
+          productVersion: "0.2.0",
+          showBanner: unityShowBanner
+        };
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          var loadingContainer = document.querySelector("#unity-loading-container");
+          var progressBarFull = document.querySelector("#unity-progress-bar-full");
+
+          createUnityInstance(canvas, config, function (progress) {
+            if (progress < 1) {
+              loadingContainer.style.display = "block";
+              progressBarFull.style.width = (100 * progress) + "%";
+            } else {
+              loadingContainer.style.display = "none";
+            }
+          }).then(function (unityInstance) {
+            window.unityInstance = unityInstance;
+            var fsBtn = document.querySelector("#unity-fullscreen-button");
+            if (fsBtn) fsBtn.onclick = function () { unityInstance.SetFullscreen(1); };
+            openFullscreen.onclick = enterFullscreen;
+            document.addEventListener("fullscreenchange", syncFullscreenButton);
+            document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
+            syncFullscreenButton();
+            fitScreen();
+          }).catch(function (message) {
+            unityShowBanner(String(message), "error");
+          });
+        };
+
+        document.body.appendChild(script);
+      })();
     </script>
   </body>
 </html>
